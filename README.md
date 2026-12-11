@@ -4,6 +4,21 @@ Máster de Formación Permanente en Inteligencia Artificial en Procesos Industri
 
 Proyecto de investigación con VisA PCB1–PCB4: comparación de PaDiM, PatchCore, EfficientAD y ResNet18, y prototipo de inspección con PatchCore. Esta versión conserva las arquitecturas y los hiperparámetros originales, pero separa el código del almacenamiento persistente para evitar repetir descargas, preparación y entrenamientos terminados.
 
+## Inicio rápido (evaluación y reproducción)
+
+Cualquier persona puede reproducir los experimentos con su propia cuenta de Google. No se requiere acceso al Drive de los autores, ni conocer su correo. Abrir los siguientes notebooks **en orden** y seleccionar **Entorno de ejecución → Ejecutar todo**. Antes de NB2–NB4, seleccionar un entorno con GPU.
+
+| Notebook | Entorno | Abrir |
+|---|---|---|
+| NB1 | CPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Javier74991/TFM_UNIR/blob/main/NB1_Datos_VisA_PCB.ipynb) |
+| NB2 | GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Javier74991/TFM_UNIR/blob/main/NB2_Modelos_Anomalias.ipynb) |
+| NB3 | GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Javier74991/TFM_UNIR/blob/main/NB3_Clasificador_Supervisado.ipynb) |
+| NB4 | GPU | [![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Javier74991/TFM_UNIR/blob/main/NB4_Prototipo_Inspeccion.ipynb) |
+
+Autorizar Google Drive cuando Colab lo solicite. La carpeta `MyDrive/TFM_PCB` se crea automáticamente. Cada usuario conserva sus propios datos, modelos y resultados entre sesiones. NB2 reutiliza NB1; NB3 reutiliza NB1 y las particiones de NB2; NB4 reutiliza NB1, las particiones y los modelos PatchCore de NB2. No es necesario añadir celdas, copiar archivos ni compartir una carpeta personal. Si se interrumpe una ejecución, volver a abrir el notebook correspondiente y ejecutar todas las celdas; se reutilizan las combinaciones completas compatibles.
+
+Se necesita conexión a Internet, espacio suficiente en Drive y acceso a GPU para los entrenamientos. Mantener el mismo tipo de GPU y las versiones de las librerías para reanudar los experimentos; las firmas rechazan configuraciones distintas. Un entrenamiento interrumpido a mitad puede necesitar repetirse. El tiempo total depende del entorno y las cuotas de Colab. No ejecutar dos sesiones simultáneamente sobre los mismos resultados.
+
 ## Estructura del repositorio
 
 ```text
@@ -42,7 +57,7 @@ No se publica VisA ni se redistribuyen sus imágenes. Dataset y script originale
 ## 1. Subir el código a GitHub
 
 1. Descomprimir el ZIP de entrega en una carpeta `TFM_PCB`.
-2. Crear un repositorio vacío en GitHub, por ejemplo `TFM_PCB` (preferiblemente privado hasta la defensa). No inicializar con README si se usa la secuencia siguiente.
+2. El repositorio público del equipo es `Javier74991/TFM_UNIR`. Para publicar una copia independiente, crear un repositorio vacío en GitHub. No inicializar con README si se usa la secuencia siguiente.
 3. Desde la carpeta donde están los notebooks y `.gitignore`:
 
 ```bash
@@ -50,30 +65,17 @@ git init
 git add .
 git commit -m "Organizar pipeline reproducible de inspección PCB"
 git branch -M main
-git remote add origin https://github.com/TU_USUARIO/TFM_PCB.git
+git remote add origin https://github.com/TU_USUARIO/TU_REPOSITORIO.git
 git push -u origin main
 ```
 
-Sustituir `TU_USUARIO` por el usuario real. También se puede usar GitHub Desktop. No incluir archivos de credenciales, tokens, datos, pesos ni resultados voluminosos. Antes de cada commit, revisar `git status`.
+Sustituir `TU_USUARIO` y `TU_REPOSITORIO` por los valores reales. La celda 0 utiliza la URL del repositorio original; cambiarla si se utiliza una copia independiente. También se puede usar GitHub Desktop. No incluir archivos de credenciales, tokens, datos, pesos ni resultados voluminosos. Antes de cada commit, revisar `git status`.
 
 ## 2. Ejecutar en Google Colab
 
-Abrir un notebook en Colab. Si se abre desde GitHub, el notebook se carga pero el resto del repositorio no necesariamente está disponible en el entorno. Añadir y ejecutar una celda al principio de la sesión:
+Abrir el notebook correspondiente con los enlaces del inicio rápido. La celda 0 clona el repositorio público automáticamente en `/content/TFM_UNIR` si no existe; no modifica un clon existente. Si se actualizó el código en GitHub, iniciar una sesión nueva de Colab para no mezclar versiones. En Jupyter local, iniciar desde la raíz del repositorio.
 
-```python
-import os, sys
-from pathlib import Path
-repo = Path('/content/TFM_PCB_codigo')
-if not repo.exists():
-    !git clone https://github.com/TU_USUARIO/TFM_PCB.git /content/TFM_PCB_codigo
-os.chdir(repo)
-if str(repo) not in sys.path:
-    sys.path.insert(0, str(repo))
-```
-
-Para un repositorio privado, usar autenticación segura o descargar el ZIP desde GitHub y extraerlo en `/content/TFM_PCB_codigo`. No escribir tokens en celdas que se guarden en GitHub. Si ya hay un clon, actualizarlo conscientemente mediante `git pull` cuando no haya cambios locales sin guardar.
-
-El primer notebook monta Drive automáticamente y usa `MyDrive/TFM_PCB`. Los siguientes montan el mismo Drive y reutilizan los artefactos. Activar GPU en NB2–NB4. Usar la misma versión de Python, Anomalib, PyTorch, torchvision y el mismo tipo de GPU para comparar latencias. La primera ejecución del NB2 registra la configuración efectiva en `resultados_nb2/firma.json`; utilizar esas versiones exactas en las sesiones siguientes (por ejemplo, modificar la celda de instalación de Anomalib según la versión registrada).
+Cada notebook monta el Drive del usuario y utiliza `MyDrive/TFM_PCB` por defecto. Activar GPU en NB2–NB4. Usar la misma versión de Python, Anomalib, PyTorch, torchvision y el mismo tipo de GPU para comparar latencias. La primera ejecución del NB2 registra la configuración efectiva en `resultados_nb2/firma.json`; utilizar esas versiones exactas en las sesiones siguientes (por ejemplo, modificar la celda de instalación de Anomalib según la versión registrada si ha cambiado).
 
 **Advertencia de espacio:** el TAR oficial completo puede ocupar bastante espacio. Se conservan solo los originales extraídos de PCB1–4, pero el TAR se mantiene para recuperación. Después de verificar la preparación y la integridad, puede archivarse fuera de Drive o borrarse si se acepta descargarlo otra vez en caso de pérdida. No borrar `visa_prepared`, `dataset.json`, `1cls_pcb.csv`, `tipos_defectos.csv`, `particiones` ni `modelos`.
 
