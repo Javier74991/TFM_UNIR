@@ -1,0 +1,9 @@
+# Instalar PyTorch + torchvision compatibles con CUDA antes de este archivo si no están instalados.
+anomalib[core]>=2.0,<3
+numpy
+pandas
+matplotlib
+Pillow
+scikit-learn
+ipywidgets
+jupyter
